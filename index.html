@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Hệ thống người dùng</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+.container {
+    display: flex;
+}
+.sidebar {
+    width: 230px;
+    background: #1f3c88;
+    color: #fff;
+    min-height: 100vh;
+}
+.sidebar h2 {
+    text-align: center;
+    padding: 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sidebar a:hover {
+    background: #162b63;
+}
+.content {
+    flex: 1;
+    padding: 25px;
+}
+.section {
+    background: #fff;
+    padding: 20px;
+    border-radius: 6px;
+}
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0 12px;
+}
+button {
+    padding: 10px 18px;
+    background: #1f8ef1;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+button:hover {
+    opacity: 0.9;
+}
+.products {
+    display: flex;
+    gap: 15px;
+}
+.product {
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 6px;
+    width: 200px;
+    cursor: pointer;
+}
+.product:hover {
+    background: #f0f4ff;
+    border-color: #1f3c88;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+.status-done { color: green; font-weight: bold; }
+.status-pending { color: orange; font-weight: bold; }
+.status-diff { color: red; font-weight: bold; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- MENU -->
+    <div class="sidebar">
+        <h2>USER PANEL</h2>
+        <a onclick="showSection('home')">🏠 Trang chủ</a>
+        <a onclick="showSection('create')">➕ Tạo đơn hàng</a>
+        <a onclick="showSection('cod')">💰 Đối soát COD</a>
+        <a onclick="logout()">🚪 Đăng xuất</a>
+    </div>
+
+    <!-- NỘI DUNG -->
+    <div class="content">
+
+        <!-- TRANG CHỦ -->
+        <section id="home" class="section">
+            <h3>Trang chủ</h3>
+            <p>Chào mừng bạn đến hệ thống quản lý đơn hàng.</p>
+            <ul>
+                <li>📦 Tổng đơn hôm nay: 12</li>
+                <li>🚚 Đang giao: 5</li>
+                <li>💰 Chờ đối soát COD: 3</li>
+            </ul>
+        </section>
+
+        <!-- TẠO ĐƠN -->
+        <section id="create" class="section" style="display:none;">
+            <h3>Bước 1: Chọn sản phẩm</h3>
+            <div class="products">
+                <div class="product" onclick="selectProduct('Tài liệu')">
+                    <b>Tài liệu</b><br>Nhẹ – bảo mật
+                </div>
+                <div class="product" onclick="selectProduct('Hàng hóa')">
+                    <b>Hàng hóa</b><br>Tiêu chuẩn
+                </div>
+                <div class="product" onclick="selectProduct('Hàng giá trị')">
+                    <b>Hàng giá trị</b><br>Bảo hiểm
+                </div>
+            </div>
+            <p>Đã chọn: <b id="selectedProduct">Chưa chọn</b></p>
+
+            <h3>Bước 2: Điền thông tin</h3>
+            <input type="text" placeholder="Tên người gửi">
+            <input type="text" placeholder="Số điện thoại">
+            <input type="text" placeholder="Tên người nhận">
+            <input type="text" placeholder="Địa chỉ giao hàng">
+            <input type="number" placeholder="Tiền COD">
+
+            <h3>Bước 3: Thêm tài liệu</h3>
+            <input type="file">
+            <textarea rows="3" placeholder="Ghi chú"></textarea>
+
+            <button onclick="createOrder()">Tạo đơn hàng</button>
+        </section>
+
+        <!-- ĐỐI SOÁT COD -->
+        <section id="cod" class="section" style="display:none;">
+            <h3>Đối soát COD</h3>
+
+            <input type="text" id="searchInput" placeholder="Nhập mã đơn">
+            <select id="statusFilter">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="done">Đã đối soát</option>
+                <option value="pending">Chưa đối soát</option>
+                <option value="diff">Có chênh lệch</option>
+            </select>
+            <button onclick="filterTable()">Lọc</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>COD</th>
+                        <th>Đã thu</th>
+                        <th>Chênh lệch</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody id="codTable">
+                    <tr data-status="done" onclick="showDetail('DH001')">
+                        <td>DH001</td>
+                        <td>500,000</td>
+                        <td>500,000</td>
+                        <td>0</td>
+                        <td class="status-done">Đã đối soát</td>
+                    </tr>
+                    <tr data-status="diff" onclick="showDetail('DH002')">
+                        <td>DH002</td>
+                        <td>300,000</td>
+                        <td>250,000</td>
+                        <td>-50,000</td>
+                        <td class="status-diff">Chênh lệch</td>
+                    </tr>
+                    <tr data-status="pending" onclick="showDetail('DH003')">
+                        <td>DH003</td>
+                        <td>400,000</td>
+                        <td>0</td>
+                        <td>400,000</td>
+                        <td class="status-pending">Chưa đối soát</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="detailBox" style="display:none; margin-top:15px; background:#eef2ff; padding:15px;">
+                <b>Chi tiết:</b>
+                <p id="detailText"></p>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+function selectProduct(name) {
+    document.getElementById("selectedProduct").innerText = name;
+}
+
+function createOrder() {
+    alert("Tạo đơn hàng thành công!");
+}
+
+function logout() {
+    alert("Đã đăng xuất!");
+}
+
+function showDetail(code) {
+    document.getElementById("detailBox").style.display = "block";
+    document.getElementById("detailText").innerText =
+        "Chi tiết đơn hàng " + code + " đang được xử lý.";
+}
+
+function filterTable() {
+    let keyword = document.getElementById("searchInput").value.toLowerCase();
+    let status = document.getElementById("statusFilter").value;
+    let rows = document.querySelectorAll("#codTable tr");
+
+    rows.forEach(row => {
+        let code = row.children[0].innerText.toLowerCase();
+        let rowStatus = row.getAttribute("data-status");
+        let show = code.includes(keyword) && (status === "all" || status === rowStatus);
+        row.style.display = show ? "" : "none";
+    });
+}
+</script>
+
+</body>
+</html>
